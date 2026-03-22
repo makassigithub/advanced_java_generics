@@ -8,55 +8,62 @@ import org.example.impl.PushNotification;
 import org.example.impl.SmsNotification;
 import org.example.service.EmailNotificationService;
 import org.example.service.LoggingNotificationService;
-import org.example.service.PriorityService;
 
 import java.util.List;
 
-//TIP To <b>Run</b> code, press <shortcut actionId="Run"/> or
-// click the <icon src="AllIcons.Actions.Execute"/> icon in the gutter.
 public class Main {
     public static void main(String[] args) {
-        EmailNotification email = EmailNotification
-                .builder().id("N001")
+
+        // 1. Create one of each notification type
+        EmailNotification email = EmailNotification.builder()
+                .id("N001")
                 .message("Hello!")
-                .Subject("Welcome")
+                .subject("Welcome")           // fixed: was 'Subject' (wrong casing)
                 .recipient("alice@example.com")
                 .priority(PRIORITY.HIGH)
                 .build();
 
-        SmsNotification sms = SmsNotification.builder().
-                id("N002")
+        SmsNotification sms = SmsNotification.builder()
+                .id("N002")
                 .recipient("bob@example.com")
                 .phoneNumber("+15141234567")
                 .message("Your code is 1234")
                 .build();
 
         PushNotification push = PushNotification.builder()
-                .id("N003").
-                recipient("carol@example.com")
+                .id("N003")
+                .recipient("carol@example.com")
                 .message("New message!")
                 .deviceId("device-token-xyz")
                 .build();
 
-        LoggingNotificationService<EmailNotification> emailNotifService =
-                new LoggingNotificationService<>();
+        // 2. Use LoggingNotificationService with EmailNotification
+        LoggingNotificationService<EmailNotification> emailNotifService = new LoggingNotificationService<>();
         String result = emailNotifService.send(email);
-        System.out.println(result);
+        System.out.println("send() result: " + result);
 
-        var notifications = List.of(email, sms, push);
-        LoggingNotificationService<BaseNotification> loginNotifService = new LoggingNotificationService<>();
-        loginNotifService.sendAll(notifications);
+        // 3. Use sendAll with a mixed list via LoggingNotificationService<BaseNotification>
+        // Must declare as List<BaseNotification> explicitly — List.of() with mixed types infers
+        // List<? extends BaseNotification>, which is incompatible with List<N> in sendAll.
+        List<BaseNotification> notifications = List.of(email, sms, push);
+        LoggingNotificationService<BaseNotification> loggingService = new LoggingNotificationService<>();
+        List<String> logs = loggingService.sendAll(notifications);
+        System.out.println("sendAll() returned " + logs.size() + " log entries.");
 
-        var priorityService  = new EmailNotificationService<>();
+        // Wildcard method — accepts any List<? extends BaseNotification>
+        PrintUtil.printAllLogs(notifications);
+
+        // 4. Use PriorityService — only EmailNotification qualifies (implements Prioritizable)
+        EmailNotificationService<EmailNotification> priorityService = new EmailNotificationService<>();
         priorityService.sendIfHighPriority(email);
 
+        // 5. Bonus: NotificationFactory with type token
         try {
-            var notif1 = NotificationFactory.create(SmsNotification.class, "N004","makassi@live.fr","test-sms-notification");
-           System.out.println("Sent notification: "+loginNotifService.send(notif1));
-
+            SmsNotification notif1 = NotificationFactory.create(
+                    SmsNotification.class, "N004", "makassi@live.fr", "test-sms-notification");
+            System.out.println("Factory created: " + loggingService.send(notif1));
         } catch (Exception e) {
             throw new RuntimeException(e);
         }
-
     }
 }

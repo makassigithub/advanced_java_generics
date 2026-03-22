@@ -5,9 +5,12 @@ import org.example.core.BaseNotification;
 import java.util.List;
 
 public class LoggingNotificationService<N extends BaseNotification> implements NotificationService<N, String> {
+
     @Override
     public String send(N notification) {
-       return notification.toLogString();
+        String log = notification.toLogString();
+        System.out.println(log);
+        return log;
     }
 
     @Override

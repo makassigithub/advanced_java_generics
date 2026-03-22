@@ -1,5 +1,5 @@
 package org.example.core;
 
-public interface Priotizible {
+public interface Prioritizable {
     PRIORITY getPriority();
 }
