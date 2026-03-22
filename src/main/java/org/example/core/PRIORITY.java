@@ -1,5 +1,8 @@
 package org.example.core;
 
+import lombok.Getter;
+
+@Getter
 public enum PRIORITY {
  LOW(1),
     MEDIUM(2),
@@ -8,5 +11,4 @@ public enum PRIORITY {
     PRIORITY(int value) {
         this.value = value;
     }
-    public int getValue() {return value;}
 }

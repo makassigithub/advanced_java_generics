@@ -63,7 +63,7 @@ public class Main {
                     SmsNotification.class, "N004", "makassi@live.fr", "test-sms-notification");
             System.out.println("Factory created: " + loggingService.send(notif1));
         } catch (Exception e) {
-            throw new RuntimeException(e);
+            System.out.println("Exception: " + e.getMessage());
         }
     }
 }

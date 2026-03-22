@@ -28,7 +28,11 @@ public class NotificationFactory {
         Object builder = builderMethod.invoke(null);
 
         // Chain the common fields via the builder's methods
-        builder = builder.getClass().getMethod("id", String.class).invoke(builder, id);
+        var idMethod = builder.getClass().getMethod("id", String.class);
+        idMethod.setAccessible(true);  // ← bypasses the package-private enclosing class check
+        builder = idMethod.invoke(builder, id);
+
+        //builder = builder.getClass().getMethod("id", String.class).invoke(builder, id);
         builder = builder.getClass().getMethod("recipient", String.class).invoke(builder, recipient);
         builder = builder.getClass().getMethod("message", String.class).invoke(builder, message);
 
